@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#14111b">
+    <title>婷婷与琪琪 · 我们的家</title>
+    <link rel="stylesheet" href="style.css?v=20261222c">
+</head>
+
+<body>
+    <!-- 背景光斑 -->
+    <div class="ambient" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+    </div>
+
+    <!-- 解锁界面 -->
+    <div id="lock" class="lock-screen">
+        <div class="lock-card">
+            <div class="lock-emblem">♥</div>
+            <h1>我们的秘密花园</h1>
+            <p class="lock-sub">这里装着我们的照片和星星的成长<br>请输入密码开启</p>
+            <div class="lock-form">
+                <input type="password" id="pwd" placeholder="请输入密码" autocomplete="current-password"
+                    spellcheck="false">
+                <button id="unlockBtn" type="button">解 锁</button>
+            </div>
+            <div id="lockError" class="lock-error" role="alert"></div>
+            <div id="mediaState" class="media-state"></div>
+            <div class="lock-foot">照片视频只存在家里的电脑上 · 需连家里 WiFi 才能查看</div>
+            <div id="lanHint" class="lock-foot"></div>
+            <button id="mediaCfgBtn" class="link-btn" type="button">媒体地址设置</button>
+        </div>
+    </div>
+
+    <!-- 媒体地址设置 -->
+    <div id="mediaModal" class="modal" hidden>
+        <div class="modal-card">
+            <h3>家庭相册媒体地址</h3>
+            <p>照片和视频保存在家里电脑的 <code>D:\FamilyAlbum\private</code>，不上传公网。
+                <b>推荐做法</b>：连着家里 WiFi，直接在浏览器打开
+                <code id="lanUrlHint">http://家里电脑IP:8788/</code>，网页和照片都从家里电脑读，最稳。</p>
+            <p class="modal-hint">下面这项只在「从 GitHub 网址打开界面」时才需要填。新版浏览器可能拦截
+                公网页面访问内网，看不到照片就改用上面的内网网址。</p>
+            <input type="text" id="mediaBaseInput" spellcheck="false"
+                placeholder="http://192.168.31.74:8788/m/xxxxxxxx">
+            <p class="modal-hint">换了路由器或电脑 IP 变了，就在电脑上重新运行
+                <code>启动家庭相册.bat</code>，把打印出来的地址填到这里。只保存在你自己的浏览器里。</p>
+            <div class="modal-actions">
+                <button id="mediaTestBtn" class="ghost-btn small" type="button">测试连接</button>
+                <button id="mediaResetBtn" class="ghost-btn small" type="button">恢复默认</button>
+                <button id="mediaSaveBtn" class="primary-btn small" type="button">保存</button>
+                <button id="mediaCloseBtn" class="ghost-btn small" type="button">关闭</button>
+            </div>
+            <div id="mediaTestResult" class="modal-hint"></div>
+        </div>
+    </div>
+
+    <!-- 主应用 -->
+    <div id="app" hidden>
+        <header class="topbar">
+            <div class="brand" onclick="App.switchTab('home')">
+                <span class="brand-heart">♥</span>
+                <span>婷婷 &amp; 琪琪</span>
+            </div>
+            <nav class="tabs" id="tabs">
+                <button data-tab="home" class="active">❤ 我们的家</button>
+                <button data-tab="story">🌳 我们的故事</button>
+                <button data-tab="history">📅 历史上的今天</button>
+                <button data-tab="album">⭐ 星星相册</button>
+                <button data-tab="doc">📝 飞书共写</button>
+            </nav>
+            <button id="settingsBtn" class="icon-btn" title="设置网盘链接" aria-label="设置网盘链接">⚙</button>
+        </header>
+
+        <main>
+            <!-- 首页 -->
+            <section id="tab-home" class="tab-panel active">
+                <div class="hero">
+                    <div class="hero-kicker">SINCE 2016.12.26 · 14:00</div>
+                    <h1 class="hero-title">婷婷与琪琪相恋了</h1>
+                    <div class="timer" id="timer">
+                        <div class="timer-cell"><b id="t-d">0</b><small>天</small></div>
+                        <div class="timer-cell"><b id="t-h">00</b><small>时</small></div>
+                        <div class="timer-cell"><b id="t-m">00</b><small>分</small></div>
+                        <div class="timer-cell"><b id="t-s">00</b><small>秒</small></div>
+                    </div>
+                    <p class="love-quote" id="loveQuote"> loading... </p>
+                    <button class="ghost-btn" id="refreshQuote">换一句情话 ♡</button>
+                </div>
+
+                <!-- 家庭数据总览 -->
+                <div class="stats-strip" id="statsStrip"></div>
+
+                <!-- 纪念日倒数 -->
+                <div class="anniv-row" id="annivRow"></div>
+
+                <div class="home-links">
+                    <button class="link-card" onclick="App.switchTab('story')">
+                        <span class="link-icon">🌳</span>
+                        <span class="link-title">我们的故事</span>
+                        <span class="link-desc">从相遇到三口之家的时光长廊</span>
+                    </button>
+                    <button class="link-card" onclick="App.switchTab('history')">
+                        <span class="link-icon">📅</span>
+                        <span class="link-title">历史上的今天</span>
+                        <span class="link-desc">看看每年的今天，我们在做什么</span>
+                    </button>
+                    <button class="link-card" onclick="App.switchTab('album')">
+                        <span class="link-icon">⭐</span>
+                        <span class="link-title">星星相册</span>
+                        <span class="link-desc">陈宇澜的成长时光 · 2025.07.28 起</span>
+                    </button>
+                    <button class="link-card" id="quarkCard">
+                        <span class="link-icon">☁️</span>
+                        <span class="link-title">夸克网盘原图库</span>
+                        <span class="link-desc">查看完整原图与全景视频（需夸克账号）</span>
+                    </button>
+                    <a class="link-card" href="feishu.html" target="_blank" rel="noopener">
+                        <span class="link-icon">📝</span>
+                        <span class="link-title">飞书共写文档</span>
+                        <span class="link-desc">打开我们的共同文档（微信里也能开）</span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- 我们的故事 -->
+            <section id="tab-story" class="tab-panel">
+                <div class="section-head">
+                    <h2>🌳 我们的故事</h2>
+                    <p>从两个人，到三个人的家 · 每一页都值得收藏</p>
+                </div>
+
+                <div class="story-subhead"><span class="story-sub-icon">🕰️</span>
+                    <h3>时光长廊</h3><span class="story-sub-line"></span></div>
+                <div id="storyTimeline" class="timeline"></div>
+
+                <div class="story-subhead"><span class="story-sub-icon">👶</span>
+                    <h3>星星的成长里程碑</h3><span class="story-sub-line"></span></div>
+                <div id="milestones" class="milestone-grid"></div>
+
+                <div class="story-subhead"><span class="story-sub-icon">📆</span>
+                    <h3>星星的每个月</h3><span class="story-sub-line"></span></div>
+                <p class="story-hint">同一段时光，每月挑一张，看星星一点点长大</p>
+                <div id="monthlyWall" class="month-wall"></div>
+            </section>
+
+            <!-- 历史上的今天 -->
+            <section id="tab-history" class="tab-panel">
+                <div class="section-head">
+                    <h2>📅 历史上的今天</h2>
+                    <p>从 2016 年开始，每一年的这一天</p>
+                </div>
+                <div class="date-bar">
+                    <label for="datePick">选择日期</label>
+                    <input type="date" id="datePick">
+                    <button class="ghost-btn small" id="todayBtn">回到今天</button>
+                    <button class="ghost-btn small" id="randomDayBtn">🎲 随机回忆</button>
+                    <span class="date-summary" id="dateSummary"></span>
+                </div>
+                <div class="day-strip" id="dayStrip"></div>
+                <div id="historyYears" class="year-groups"></div>
+            </section>
+
+            <!-- 星星相册 -->
+            <section id="tab-album" class="tab-panel">
+                <div class="section-head">
+                    <h2>⭐ 星星相册</h2>
+                    <p>陈宇澜 · 生于 2025 年 7 月 28 日</p>
+                </div>
+                <div class="filter-bar">
+                    <button class="chip active" data-filter="all">全部</button>
+                    <button class="chip" data-filter="photo">照片</button>
+                    <button class="chip" data-filter="video">视频</button>
+                    <span class="filter-summary" id="albumSummary"></span>
+                </div>
+                <div id="albumMonths" class="month-groups"></div>
+            </section>
+
+            <!-- 飞书共写 -->
+            <section id="tab-doc" class="tab-panel">
+                <div class="section-head">
+                    <h2>📝 飞书共写</h2>
+                    <p>用飞书账号登录后，可在这里直接编辑文档，内容实时保存在飞书</p>
+                </div>
+                <div id="docAuthBar" class="doc-auth-bar">
+                    <span id="docAuthStatus" class="doc-status">正在检查登录状态…</span>
+                    <button class="primary-btn small" id="feishuLoginBtn">用飞书登录</button>
+                    <button class="ghost-btn small" id="feishuLogoutBtn" hidden>退出</button>
+                </div>
+                <div id="docWrap" class="doc-wrap" hidden>
+                    <div id="feishuDoc" class="feishu-doc"></div>
+                </div>
+                <div id="docError" class="doc-error" hidden></div>
+            </section>
+        </main>
+
+        <footer class="footer">琪琪与婷婷的家 · 所有回忆仅此一份</footer>
+    </div>
+
+    <!-- 灯箱 -->
+    <div id="lightbox" class="lightbox" hidden>
+        <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+        <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+        <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
+        <div class="lb-stage" id="lbStage"></div>
+        <div class="lb-caption" id="lbCaption"></div>
+        <div class="lb-counter" id="lbCounter"></div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div id="settingsModal" class="modal" hidden>
+        <div class="modal-card">
+            <h3>设置夸克网盘链接</h3>
+            <p>在夸克客户端打开「文件 → 我的备份」，右键文件夹 → 分享 → 生成链接，粘贴到下方。链接只保存在你自己的浏览器里。</p>
+            <input type="url" id="quarkUrl" placeholder="https://pan.quark.cn/s/xxxxxxxxxx">
+            <div class="modal-actions">
+                <button class="ghost-btn small" id="cancelSettings">取消</button>
+                <button class="primary-btn small" id="saveSettings">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="media-config.js?v=20261223a"></script>
+    <script src="feishu-config.js?v=20261222b"></script>
+    <script src="app.js?v=20261223a"></script>
+</body>
+
+</html>

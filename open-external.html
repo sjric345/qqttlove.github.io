@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>打开链接</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{min-height:100vh;background:linear-gradient(160deg,#0f0c14 0%,#1a1220 55%,#241722 100%);
+       color:#f3e8ea;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+       display:flex;align-items:center;justify-content:center;padding:24px}
+  .wrap{max-width:460px;width:100%;text-align:center}
+  .icon{font-size:52px;margin-bottom:12px}
+  h1{font-size:21px;font-weight:600;margin-bottom:20px;
+     background:linear-gradient(90deg,#f6d5c8,#e0a9b4,#f6d5c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card{background:rgba(255,255,255,.04);border:1px solid rgba(224,169,180,.22);border-radius:18px;
+        padding:24px 20px;margin-bottom:18px}
+  .step{display:flex;align-items:flex-start;gap:14px;text-align:left;margin:16px 0}
+  .step .n{flex:none;width:30px;height:30px;border-radius:50%;
+           background:linear-gradient(135deg,#e0a9b4,#f6d5c8);color:#2a1620;font-weight:700;font-size:15px;
+           display:flex;align-items:center;justify-content:center}
+  .step .t{font-size:15px;line-height:1.7;color:#efe0e4}
+  .step .t b{color:#f6d5c8}
+  .arrow{position:fixed;top:8px;right:14px;font-size:40px;color:#f6d5c8;
+         animation:bob 1.2s ease-in-out infinite;z-index:10}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;font-size:16px;font-weight:600;
+       cursor:pointer;margin-top:12px;text-decoration:none}
+  .primary{background:linear-gradient(135deg,#e0a9b4,#f6d5c8);color:#2a1620}
+  .ghost{background:transparent;color:#f6d5c8;border:1px solid rgba(246,213,200,.4)}
+  .hint{font-size:12px;color:#9c8790;margin-top:18px;line-height:1.7}
+  .wx-hide{display:none}
+  body.normal .wx-only{display:none!important}
+  body.normal .wx-hide{display:block}
+</style>
+</head>
+<body>
+<div class="arrow wx-only">👆</div>
+<div class="wrap">
+  <div class="icon">☁️</div>
+  <h1>在浏览器中打开</h1>
+
+  <div class="card wx-only">
+    <div class="step"><div class="n">1</div><div class="t">点右上角 <b>「···」</b></div></div>
+    <div class="step"><div class="n">2</div><div class="t">选择 <b>「在浏览器打开」</b></div></div>
+    <div class="step"><div class="n">3</div><div class="t">即可查看完整内容</div></div>
+  </div>
+
+  <div class="card wx-hide"><div class="step"><div class="n">✓</div><div class="t" id="msg">正在打开…</div></div></div>
+
+  <a class="btn primary" id="openBtn" href="#">立即打开</a>
+  <button class="btn ghost" id="copyBtn">复制链接</button>
+  <p class="hint">微信会拦截外部网盘/文档链接，需用系统浏览器打开。</p>
+</div>
+<script>
+  function getParam(n){var m=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1]):'';}
+  var url = getParam('url') || 'https://pan.quark.cn/s/0da52cd28ce0';
+  document.getElementById('openBtn').href = url;
+  var ua = (navigator.userAgent||'').toLowerCase();
+  if (ua.indexOf('micromessenger') === -1) {
+    document.body.classList.add('normal');
+    setTimeout(function(){ location.href = url; }, 350);
+  }
+  document.getElementById('copyBtn').addEventListener('click', function(){
+    var t=document.createElement('textarea');t.value=url;t.style.position='fixed';t.style.opacity='0';
+    document.body.appendChild(t);t.select();
+    try{document.execCommand('copy');this.textContent='已复制 ✓';}catch(e){this.textContent='请长按复制';}
+    document.body.removeChild(t);
+  });
+</script>
+</body>
+</html>
