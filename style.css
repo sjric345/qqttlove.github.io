@@ -45,6 +45,10 @@ body{
 #lanHint{margin-top:8px;padding-top:0;border-top:none}
 #lanHint code,.lock-foot code{background:rgba(255,255,255,.07);border:1px solid var(--line);
   border-radius:5px;padding:1px 5px;font-size:11px;color:#c9bfd4;word-break:break-all}
+.lan-link{display:inline-block;margin-top:4px;padding:9px 14px;border-radius:9px;
+  background:linear-gradient(135deg,var(--rose),var(--rose-d));color:#fff;font-size:13px;
+  font-weight:600;text-decoration:none;word-break:break-all;box-shadow:0 6px 18px rgba(229,98,130,.3)}
+.lan-link:hover{filter:brightness(1.1)}
 
 /* ---------- 布局 ---------- */
 #app{position:relative;z-index:1}

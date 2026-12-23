@@ -130,6 +130,17 @@ const App = {
     }
     this.mediaBase = cands[0];
     this.mediaOnline = false;
+    // 从公网网址打开时，浏览器禁止公网页面读内网，直接引导到内网网址
+    if (!this.sameOriginBase() && location.hostname.endsWith('github.io')) {
+      const lan = (this.mediaCfg().DEFAULT_BASE || '').split('/m/')[0];
+      this.setMediaState('照片只在家里的电脑上。请连家里 WiFi，改用下面的内网网址打开 👇', 'bad');
+      const hint = document.getElementById('lanHint');
+      if (hint && lan) {
+        hint.innerHTML = `<a class="lan-link" href="${lan}/">👉 ${lan}/</a>
+          <div style="margin-top:6px">在这里输入密码即可看到全部照片和视频</div>`;
+      }
+      return false;
+    }
     this.setMediaState('连不上家里的相册：请确认已连家里 WiFi，且那台电脑已启动「家庭相册服务」', 'bad');
     return false;
   },
