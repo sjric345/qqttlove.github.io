@@ -132,25 +132,92 @@ const App = {
     this.mediaOnline = false;
     // 从公网网址打开时，浏览器禁止公网页面读内网，直接引导到内网网址
     if (!this.sameOriginBase() && location.hostname.endsWith('github.io')) {
-      const lan = (this.mediaCfg().DEFAULT_BASE || '').split('/m/')[0];
-      this.setMediaState('照片只在家里的电脑上。请连家里 WiFi，改用下面的内网网址打开 👇', 'bad');
-      const hint = document.getElementById('lanHint');
-      if (hint && lan) {
-        hint.innerHTML = `<a class="lan-link" href="${lan}/">👉 ${lan}/</a>
-          <div style="margin-top:6px">在这里输入密码即可看到全部照片和视频</div>`;
-      }
+      this.setMediaState('照片只在家里的电脑上，请连家里 WiFi 后按下面的方法打开 👇', 'bad');
+      this.renderLanGuide();
       return false;
     }
     this.setMediaState('连不上家里的相册：请确认已连家里 WiFi，且那台电脑已启动「家庭相册服务」', 'bad');
     return false;
   },
 
+  /* 微信/QQ 内置浏览器会拦截跳转到 IP 地址的链接，必须引导用户
+     「复制链接 → 用手机自带浏览器打开」。这里给出可一键复制的引导卡。 */
+  isWeChat() {
+    return /MicroMessenger|QQ\/|QQBrowser/i.test(navigator.userAgent || '');
+  },
+
+  lanUrl() {
+    return ((this.mediaCfg().DEFAULT_BASE || '').split('/m/')[0] || '') + '/';
+  },
+
+  async copyText(txt) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(txt);
+        return true;
+      }
+    } catch (e) { /* 落到下面的兜底 */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  },
+
+  renderLanGuide() {
+    const hint = document.getElementById('lanHint');
+    if (!hint) return;
+    const lan = this.lanUrl();
+    if (!lan || lan === '/') return;
+    const wx = this.isWeChat();
+    hint.innerHTML = `
+      <div class="lan-guide">
+        <div class="lg-url" id="lgUrl">${lan}</div>
+        <button type="button" class="lg-copy" id="lgCopy">📋 复制网址</button>
+        ${wx ? `<div class="lg-wx">
+          <b>你现在在微信里，微信不允许直接打开这个网址。</b><br>
+          ① 点上面「复制网址」<br>
+          ② 点右上角 <b>⋯</b> → 选「<b>在浏览器打开</b>」<br>
+          ③ 在浏览器地址栏粘贴网址并打开<br>
+          ④ 若提示证书不安全，点「高级」→「继续访问」
+        </div>` : `<div class="lg-wx">
+          点上面「复制网址」，粘贴到浏览器地址栏打开。<br>
+          若提示证书不安全，点「高级」→「继续访问」即可。
+        </div>`}
+        <div class="lg-note">密码：<b>xingxing2025</b>　·　必须先连家里的 WiFi</div>
+        <a class="lg-try" href="${lan}">已经不在微信里？点这里直接打开 →</a>
+      </div>`;
+    const btn = document.getElementById('lgCopy');
+    if (btn) {
+      btn.addEventListener('click', async () => {
+        const ok = await this.copyText(lan);
+        btn.textContent = ok ? '✓ 已复制，去浏览器粘贴' : '请长按上面网址复制';
+        btn.classList.toggle('done', ok);
+        if (!ok) {
+          const u = document.getElementById('lgUrl');
+          if (u) {
+            const r = document.createRange();
+            r.selectNodeContents(u);
+            const s = window.getSelection();
+            s.removeAllRanges(); s.addRange(r);
+          }
+        }
+        setTimeout(() => { btn.textContent = '📋 复制网址'; btn.classList.remove('done'); }, 4000);
+      });
+    }
+  },
+
   offlineHTML() {
-    const c = this.mediaCfg();
-    const lan = (c.DEFAULT_BASE || '').split('/m/')[0];
+    const lan = this.lanUrl();
     return `<div class="offline-box"><b>📡 现在看不到照片</b>
       照片和视频只保存在家里的电脑上，没有上传到网络。<br>
-      ${lan ? `最简单的办法：连着家里 WiFi，直接打开 <code>${lan}/</code><br>` : ''}
+      ${lan !== '/' ? `最简单的办法：连着家里 WiFi，用<b style="display:inline;font-size:14px">手机自带浏览器</b>打开 <code>${lan}</code><br>
+      在微信里请先点右上角 ⋯ →「在浏览器打开」。<br>` : ''}
       也可以检查：① 手机/电脑连着<b style="display:inline;font-size:14px">家里的 WiFi</b>；
       ② 家里那台电脑开着，并已运行 <code>启动家庭相册.bat</code>。<br>
       弄好后点下面的按钮重试。<br>
@@ -273,18 +340,21 @@ const App = {
 
   // 解锁页/设置里提示"家里 WiFi 直接打开这个网址"
   showLanHint() {
-    const c = this.mediaCfg();
-    const lan = (c.DEFAULT_BASE || '').split('/m/')[0];
-    if (!lan) return;
+    const lan = this.lanUrl();
+    if (lan === '/') return;
     const hint = document.getElementById('lanHint');
     const inLan = !!this.sameOriginBase();
     if (hint) {
-      hint.innerHTML = inLan
-        ? '正在从家里的电脑读取 ✓ 照片不出家门'
-        : `家里 WiFi 下推荐直接打开 <code>${lan}/</code>`;
+      if (inLan) {
+        hint.innerHTML = '正在从家里的电脑读取 ✓ 照片不出家门';
+      } else if (location.hostname.endsWith('github.io')) {
+        this.renderLanGuide();
+      } else {
+        hint.innerHTML = `家里 WiFi 下推荐直接打开 <code>${lan}</code>`;
+      }
     }
     const mu = document.getElementById('lanUrlHint');
-    if (mu) mu.textContent = lan + '/';
+    if (mu) mu.textContent = lan;
   },
 
   async unlock() {
